@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e0c828">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<title>오로라 집필</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fffdf5;color:#1c1a12;font:18px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#e0c828;padding:14px 20px}
+.brand{min-width:0;line-height:1.25}
+.brand b{display:block;font-size:18px}
+main{max-width:640px;margin:0 auto;padding:20px 20px 60px}
+h1{font-size:27px;line-height:1.35;margin:4px 0 4px}
+label{display:block;font-weight:700;margin:22px 0 6px}
+input,textarea,select{width:100%;font:inherit;color:inherit;padding:13px 14px;border:2px solid #cfc48a;border-radius:10px;background:#fff}
+textarea{resize:vertical;min-height:240px}
+#theme{min-height:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.go{display:block;width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:#e0c828;font-size:20px;font-weight:700}
+a.go{text-align:center;text-decoration:none;color:inherit}
+.go:disabled{background:#ece8d6;color:#6d6750;cursor:default}
+.line{background:none;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #1c1a12;outline-offset:2px}
+.soft{color:#5f5940;font-size:16px;margin:4px 0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#issue{flex:none}
+#issue{width:auto;padding:7px 10px;border:0;font-weight:700}
+.icon{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.go{display:flex;align-items:center;justify-content:center;gap:10px}
+.go.dark{background:#1c1a12;color:#fff}
+.go.out{background:#fff;border:2px solid #1c1a12;padding:13px}
+.tool{background:none;border:0;padding:10px;margin:-10px;line-height:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 20px}
+.tile{background:#fff;border:2px solid #e6dfbb;border-radius:14px;padding:12px 6px;text-align:center;font-weight:700;font-size:16px}
+.tile svg.ring{width:72px;height:72px;display:block;margin:0 auto 6px}
+.ring circle{fill:none;stroke:#eee8cc;stroke-width:7}
+.ring .on{stroke:#e0c828;stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px}
+.ring .end{stroke:#3f7d4e}
+.ring text{font-size:19px;font-weight:700;text-anchor:middle;fill:#1c1a12}
+.cal{width:72px;height:72px;margin:0 auto 6px;border:2px solid #1c1a12;border-radius:12px;overflow:hidden;line-height:1;display:flex;flex-direction:column}
+.cal i{font-style:normal;font-size:15px;background:#1c1a12;color:#fff;padding:4px 0 5px}
+.cal b{font-size:28px;margin:auto}
+#weeks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#weeks button{width:100%;height:100%;text-align:left;background:#fff;border:2px solid #e6dfbb;border-radius:14px;padding:12px}
+#weeks button.none{background:none;border-style:dashed}
+.top{display:flex;align-items:center;gap:12px}
+.top img,.top .blank{width:58px;height:58px;flex:none;border-radius:50%;background:#f3e9a0;object-fit:cover;object-position:50% 100%;padding-top:3px}
+.top .blank{background:#eee8cc}
+.top b{display:block;font-size:18px;line-height:1.3}
+.top>div{min-width:0}
+.top small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;color:#5f5940}
+.verse{font-size:17px;line-height:1.4}
+.up{flex:none;margin-left:auto;font-size:15px;font-weight:700;padding:3px 11px;border-radius:99px;background:#f3e9a0}
+.up.end{background:#3f7d4e;color:#fff}
+.theme{background:#f3e9a0;border-radius:14px;padding:16px 18px;margin:0}
+.theme p{margin:0}
+.theme .big{font-size:23px;font-weight:700;line-height:1.35}
+.note{border-left:5px solid #e0c828;background:#fbf6d8;padding:12px 14px;margin:18px 0;white-space:pre-wrap}
+#msg{position:sticky;top:0;z-index:2;background:#1c1a12;color:#fff;padding:14px 20px;text-align:center}
+img{display:block}
+#login .trio{width:100%;max-width:440px;margin:0 auto 18px;height:auto}
+.theme{display:flex;align-items:flex-end;gap:12px;padding-bottom:0;min-height:130px}
+.theme>div{flex:1;min-width:0;align-self:center;padding-bottom:16px}
+.theme>img{height:136px;width:auto;flex:none}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.head img{height:120px;width:auto;flex:none}
+#thanks{display:flex;align-items:flex-end;justify-content:center;gap:10px;background:#fff;border:2px solid #e0c828;border-radius:14px;padding:16px 10px 0;margin-bottom:20px;text-align:center}
+#thanks img{height:120px;width:auto;flex:none}
+#thanks p{margin:0 0 34px;font-weight:700;flex:0 1 210px}
+#thanks.again{flex-wrap:wrap}
+#loading{text-align:center;padding:70px 0}
+#loading img{height:150px;margin:0 auto 14px}
+@media (prefers-reduced-motion:no-preference){
+#loading img{animation:run .5s ease-in-out infinite alternate}
+#thanks img{animation:hop .45s ease-out 3}
+@keyframes run{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(3deg)}}
+@keyframes hop{50%{transform:translateY(-14px)}}
+}
+@media (max-width:400px){.theme>img{height:112px}#thanks img{height:88px}#thanks p{font-size:17px;margin-bottom:22px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="brand"><b lang="en">Hanam Vision Institute</b></div><select id="issue" aria-label="호" hidden></select></header>
+<div id="msg" role="status" hidden></div>
+<main>
+  <div id="loading" role="status" aria-label="Loading" hidden><img src="img/run.webp" alt=""></div>
+  <form id="login" hidden>
+    <img class="trio" src="img/trio.webp" width="900" height="465" alt="오로라 친구들">
+    <input id="key" placeholder="CODE" aria-label="코드" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="go">Enter</button>
+  </form>
+
+  <section id="home" hidden>
+    <div id="thanks" role="status" hidden><img src="img/boy.webp" alt=""><p id="thanksText"></p><img src="img/girl.webp" alt=""></div>
+    <div class="theme"><div>
+      <p class="big" id="themeText"></p>
+      <form id="themeForm" hidden>
+        <textarea id="theme" rows="2" maxlength="300" placeholder="이번 호 주제" aria-label="이번 호 주제"></textarea>
+        <button class="go" style="margin-top:10px">저장</button>
+      </form>
+    </div><button class="tool" id="themeEdit" type="button" aria-label="주제 고치기" style="align-self:center;margin:0"><svg class="icon"><use href="#i-pen"/></svg></button><img id="themeImg" src="img/point.webp" alt=""></div>
+    <div class="tiles">
+      <div class="tile" id="release"><div class="cal"><i></i><b></b></div>출간</div>
+      <div class="tile" id="count"></div>
+      <div class="tile" id="count2"></div>
+    </div>
+    <ul id="weeks"></ul>
+    <button class="go" id="writeOff" type="button" disabled hidden><svg class="icon"><use href="#i-spark"/></svg>예배지 집필하기</button>
+    <a class="go" id="write" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-spark"/></svg>예배지 집필하기</a>
+    <a class="go out" id="docs" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-doc"/></svg>구글 문서 열기</a>
+    <a class="go dark" id="word" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-down"/></svg>완성 원고 받기</a>
+    <button class="line" id="out" type="button">Log out</button>
+  </section>
+
+  <form id="week" hidden>
+    <button class="tool" id="back" type="button" aria-label="뒤로"><svg class="icon" style="width:30px;height:30px"><use href="#i-back"/></svg></button>
+    <div class="head"><div><h1 id="weekTitle"></h1><p class="soft" id="weekInfo"></p></div><img id="weekImg" src="img/pray.webp" alt=""></div>
+    <div id="edit" hidden>
+      <a class="go out" id="open" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg>원고 열기</a>
+      <button class="go" id="done" type="button" style="margin-top:10px"><svg class="icon"><use href="#i-check"/></svg><span></span></button>
+    </div>
+    <div class="note" id="note" role="status" hidden></div>
+    <div id="nameBox"><label for="name">이름</label><input id="name" autocomplete="name" maxlength="30"></div>
+    <label for="passage">본문</label>
+    <input id="passage" maxlength="300" placeholder="누가복음 17장 11-19절">
+    <label for="direction">방향성</label>
+    <textarea id="direction" maxlength="20000" placeholder="흐름 · 핵심 낱말 · 강조점"></textarea>
+    <button class="go" id="send">올리기</button>
+  </form>
+</main>
+<svg hidden><defs>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM9 11h6M9 15h6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</defs></svg>
+<script src="config.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var store = {
+  get: function (k) { try { return JSON.parse(localStorage.getItem('aurora-' + k)); } catch (e) { return null; } },
+  set: function (k, v) { try { v === null ? localStorage.removeItem('aurora-' + k) : localStorage.setItem('aurora-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+var me = store.get('me'), D = null, W = null, base = null, busy = false, seq = 0, timer, thanks = '';
+
+function say(t) { clearTimeout(timer); $('msg').textContent = t; $('msg').hidden = !t; if (t) timer = setTimeout(function () { $('msg').hidden = true; }, 6000); }
+function show(id) { $('issue').hidden = id !== 'home'; ['loading', 'login', 'home', 'week'].forEach(function (x) { $(x).hidden = x !== id; }); }
+function ask(o) {
+  o.key = me.key;
+  var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);
+  return fetch(API, { method: 'POST', body: JSON.stringify(o), signal: stop.signal })   // 머리글을 넣지 않아야 앱스크립트가 받는다
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { error: '연결이 안 됐어요. 다시 눌러 주세요.' }; })
+    .then(function (r) {
+      clearTimeout(t);
+      if (r.error === 'key') { me = null; store.set('me', null); D = W = null; show('login'); say('코드가 달라요'); return null; }
+      return r;
+    });
+}
+function label(y, s) { return String(y).slice(2) + '년 ' + s + '-' + (s + 1) + '월호'; }
+function draftKey() { return ['draft', D.year, W.month, W.week].join('-'); }
+
+function load(y, s) {
+  var n = ++seq; $('home').setAttribute('aria-busy', 'true');
+  return ask(y ? { action: 'load', year: y, start: s } : { action: 'load' }).then(function (r) {
+    if (!r || n !== seq) return;
+    if (r.error) { say(r.error); if (D) home(); else show('login'); return; }
+    D = r; route(); sync();
+  });
+}
+// Claude가 시트에 새 원고를 적었으면 문서로 옮긴다
+function sync() {
+  if (!D.sync || busy) return;
+  var n = seq, y = D.year, s = D.start; say('Google Docs…');
+  ask({ action: 'sync', year: y, start: s }).then(function (r) {
+    if (!r) return;
+    say(r.error || '');
+    if (r.error || n !== seq || busy) return;
+    D = r; if (!W) home();
+  });
+}
+
+function home() {
+  show('home'); W = null;
+  var sel = $('issue'); sel.textContent = '';
+  for (var i = -3; i <= 4; i++) {
+    var m = D.now.year * 6 + (D.now.start - 1) / 2 + i, y = Math.floor(m / 6), s = m % 6 * 2 + 1, o = document.createElement('option');
+    o.value = y + '-' + s; o.textContent = label(y, s); o.selected = y === D.year && s === D.start; sel.appendChild(o);
+  }
+  var d = release(D.weeks[0].date);
+  $('release').querySelector('i').textContent = (d.getUTCMonth() + 1) + '월'; $('release').querySelector('b').textContent = d.getUTCDate();
+  var ed = D.role === 'editor', formOpen = ed && !D.theme;
+  $('themeText').textContent = D.theme || (ed ? '' : '주제 준비 중');
+  $('themeEdit').hidden = !ed || !D.theme; $('themeForm').hidden = !formOpen; $('theme').value = D.theme;
+  ring('count', '묵상', D.weeks.filter(function (w) { return w.state !== '비어 있음'; }).length);
+  ring('count2', '예배지', D.weeks.filter(drafted).length, D.weeks.filter(function (w) { return w.state === '다 고침'; }).length);
+  var ul = $('weeks'); ul.textContent = '';
+  $('themeImg').src = 'img/' + (D.theme ? 'point' : ed ? 'welcome' : 'ask') + '.webp';
+  $('thanks').hidden = !thanks; $('thanksText').textContent = thanks;
+  if (thanks) requestAnimationFrame(function () { scrollTo(0, 0); });
+  thanks = '';
+  D.weeks.forEach(function (w, n) {
+    var li = document.createElement('li'), b = document.createElement('button'), top = document.createElement('div'), box = document.createElement('div'), level = STATES.indexOf(w.state), im = document.createElement(level ? 'img' : 'span');
+    b.type = 'button'; b.className = level ? '' : 'none'; top.className = 'top';
+    if (level) { im.alt = ''; im.src = 'img/face-' + (n % 2 ? 'girl' : 'boy') + ((level === 1) === (n % 2 === 0) ? '2' : '') + '.webp'; } else im.className = 'blank';
+    top.appendChild(im); add(box, 'b', w.month + '월 ' + w.week + '주차'); add(box, 'small', day(w) + (w.who ? ' · ' + w.who : '')); top.appendChild(box);
+    if (w.passage) add(box, 'div', w.passage).className = 'verse';
+    if (level) add(top, 'span', '올라왔어요').className = level === 3 ? 'up end' : 'up';
+    b.appendChild(top); b.setAttribute('aria-label', w.month + '월 ' + w.week + '주차, ' + w.state + (w.passage ? ', ' + w.passage : ''));
+    b.onclick = function () { location.hash = w.month + '-' + w.week; };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  gather(ed);
+}
+// 다 모이면 편집장에게 Claude로 가는 버튼을, 다 고치면 원고를 받는 버튼을 켠다
+function gather(ed) {
+  var has = function (t) { return D.weeks.some(function (w) { return w.state === t; }); };
+  var here = D.doc && D.doc.year === D.year && D.doc.start === D.start, all = here && D.weeks.every(function (w) { return w.state === '다 고침'; });
+  $('writeOff').hidden = !ed || !has('비어 있음'); $('write').hidden = !ed || has('비어 있음') || !has('올라옴');
+  $('write').href = 'https://claude.ai/new?q=' + encodeURIComponent(command());
+  $('docs').hidden = !D.doc; $('word').hidden = !ed || !all;
+  if (D.doc) { $('docs').href = docUrl('edit'); $('word').href = docUrl('export?format=docx'); }
+  if (ed && D.blocked && D.blocked.length) say('앞 호 원고가 남았어요: ' + D.blocked.join(', '));
+}
+var STATES = ['비어 있음', '올라옴', '초안 나옴', '다 고침'];
+function docUrl(t) { return 'https://docs.google.com/document/d/' + D.doc.id + '/' + t; }
+function drafted(w) { return STATES.indexOf(w.state) > 1; }
+// 노랑: 올라오거나 쓴 만큼, 초록: 확인까지 마친 만큼
+function ring(id, name, n, ok) {
+  var all = D.weeks.length, c = 2 * Math.PI * 30, arc = function (k, cls) { return k ? '<circle class="on ' + cls + '" cx="36" cy="36" r="30" stroke-dasharray="' + c * k / all + ' ' + c + '"/>' : ''; };
+  $(id).innerHTML = '<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/>' + arc(n, '') + arc(ok, 'end') + '<text x="36" y="43">' + n + '/' + all + '</text></svg>';
+  add($(id), 'span', name); $(id).setAttribute('role', 'img'); $(id).setAttribute('aria-label', name + ' ' + all + '주 중 ' + n + '주' + (ok ? ', 확인 ' + ok + '주' : ''));
+}
+function command() { return '오로라 ' + label(D.year, D.start) + ' 주차별 예배지 집필해 줘'; }
+function copy(t) {   // 새 창이 열리기 전에 바로 복사한다. 옛 방식이 안 되면 새 방식으로 한 번 더 한다.
+  var a = document.createElement('textarea'), ok = false;
+  a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  a.remove();
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {});
+}
+function add(p, tag, t) { var e = document.createElement(tag); e.textContent = t; p.appendChild(e); return e; }
+function release(first) {   // 호 첫 달 1주차 주일 직전 금요일
+  var d = first.split('-'), f = new Date(Date.UTC(Number(d[0]), Number(d[1]) - 1, Number(d[2]) - 2));
+  return f;
+}
+function day(w) { var d = w.date.split('-'); return Number(d[1]) + '/' + Number(d[2]); }
+
+function week() {
+  show('week');
+  $('weekTitle').textContent = W.month + '월 ' + W.week + '주차';
+  $('weekInfo').textContent = day(W) + (W.who ? ' · ' + W.who : '');
+  var d = store.get(draftKey());
+  base = d ? d.base : { passage: W.passage, direction: W.direction };
+  $('passage').value = d ? d.passage : W.passage; $('direction').value = d ? d.direction : W.direction;
+  note(''); $('edit').hidden = !W.inDoc; if (W.inDoc) $('open').href = docUrl('edit');
+  $('weekImg').src = 'img/pray.webp'; $('nameBox').hidden = !!me.name;
+  check(); scrollTo(0, 0);
+}
+function note(t) { $('note').textContent = t; $('note').hidden = !t; }
+function who() { return me.name || $('name').value.trim(); }
+function check() {
+  var p = $('passage').value.trim(), d = $('direction').value.trim(), same = p === W.passage && d === W.direction;
+  $('send').disabled = busy || !p || !d || !D.theme || same || !who();
+  $('send').textContent = busy ? '올리는 중…' : W.state === '비어 있음' ? '올리기' : '다시 올리기';
+  $('done').disabled = busy || !who(); $('done').className = W.state === '다 고침' ? 'go dark' : 'go'; $('done').lastChild.textContent = busy ? '…' : '최종 확인';
+}
+function keep() {
+  var p = $('passage').value, d = $('direction').value;
+  store.set(draftKey(), p.trim() === W.passage && d.trim() === W.direction ? null : { passage: p, direction: d, base: base });
+  check();
+}
+$('name').oninput = check;
+$('passage').oninput = $('direction').oninput = keep;
+
+function route() {
+  if (!me) return show('login');
+  if (!D) return;
+  var h = location.hash.slice(1).split('-');
+  W = D.weeks.filter(function (w) { return w.month === Number(h[0]) && w.week === Number(h[1]); })[0] || null;
+  W ? week() : home();
+}
+onhashchange = function () { if (!busy) route(); };
+$('back').onclick = function () { if (!busy) location.hash = ''; };
+
+$('login').onsubmit = function (e) {
+  e.preventDefault();
+  var k = $('key').value.trim();
+  if (!k) return $('key').focus();
+  me = { name: '', key: k }; show('loading');
+  load().then(function () { if (me && !D) me = null; if (D && me) { store.set('me', me); $('key').value = ''; say(''); } });
+};
+$('out').onclick = function () { $('name').value = $('key').value = ''; me = null; D = null; store.set('me', null); show('login'); };
+$('issue').onchange = function () { var v = this.value.split('-'); load(Number(v[0]), Number(v[1])); };
+$('write').onclick = function () {
+  copy(command());
+  say('Copied ✓');
+};
+$('themeEdit').onclick = function () { $('themeForm').hidden = false; this.hidden = true; $('theme').focus(); };
+
+$('themeForm').onsubmit = function (e) {
+  e.preventDefault(); if (busy) return;
+  var t = $('theme').value.trim(); if (!t) return $('theme').focus();
+  busy = true; $('issue').disabled = true; say('저장 중…');
+  ask({ action: 'theme', year: D.year, start: D.start, theme: t, base: D.theme }).then(function (r) {
+    busy = false; $('issue').disabled = false; if (!r) return;
+    if (r.error === 'conflict') { D.theme = r.theme; $('themeText').textContent = r.theme; return say('그사이 주제가 바뀌었어요'); }
+    if (r.error) return say(r.error);
+    D = r; route(); say('저장 ✓');
+  });
+};
+$('week').onsubmit = function (e) {
+  e.preventDefault(); if (busy || $('send').disabled) return;
+  busy = true; check(); $('passage').readOnly = $('direction').readOnly = true;
+  var key = draftKey(), was = W, again = drafted(W);
+  ask({ action: 'save', year: D.year, start: D.start, month: W.month, week: W.week, passage: $('passage').value, direction: $('direction').value, name: who(), base: base }).then(function (r) {
+    busy = false; $('passage').readOnly = $('direction').readOnly = false; if (!r) return;
+    if (r.error === 'conflict') {
+      for (var k in r.week) was[k] = r.week[k];
+      base = { passage: was.passage, direction: was.direction }; keep();
+      $('weekImg').src = 'img/wonder.webp';
+      note((was.who || '다른 분') + ' 님이 먼저 고쳤어요. 합쳐서 다시 올려 주세요.\n\n본문: ' + was.passage + '\n방향성: ' + was.direction);
+      return scrollTo(0, 0);
+    }
+    if (r.error) { check(); return say(r.error); }
+    store.set(key, null); D = r; me.name = who(); store.set('me', me);
+    thanks = again ? 'Claude에 "' + was.month + '월 ' + was.week + '주차 써 줘"' : '고맙습니다!';
+    scrollTo(0, 0);
+    location.hash ? location.hash = '' : route();
+  });
+};
+$('done').onclick = function () {
+  if (busy) return;
+  busy = true; check();
+  ask({ action: 'done', year: D.year, start: D.start, month: W.month, week: W.week, name: who() }).then(function (r) {
+    busy = false; if (!r) return;
+    if (r.error) { check(); return note(r.error); }
+    D = r; me.name = who(); store.set('me', me); thanks = '고맙습니다!'; location.hash ? location.hash = '' : route();
+  });
+};
+document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !W && !busy && $('themeForm').hidden) load(D.year, D.start); });
+if (me) { show('loading'); load(); } else show('login');
+</script>
+</body>
+</html>
