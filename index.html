@@ -76,6 +76,24 @@ img{display:block}
 #thanks.again{flex-wrap:wrap}
 #loading{text-align:center;padding:70px 0}
 #loading img{height:150px;margin:0 auto 14px}
+#weeks li{display:flex;gap:8px}
+#weeks li button{flex:1;min-width:0}
+.open{flex:none;width:58px;display:flex;align-items:center;justify-content:center;border:2px solid #1c1a12;border-radius:14px;color:inherit;background:#fff}
+.num{display:inline-block;min-width:24px;padding:0 7px;border-radius:99px;background:#b3401f;color:#fff;text-align:center;font-size:15px;font-weight:700;margin-left:6px}
+#book{border:2px solid #1c1a12;border-radius:14px;padding:14px;margin-top:22px;background:#fff}
+#book .bar b{font-size:20px}
+#book .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#book .go{margin-top:12px;font-size:18px;padding:13px 8px}
+.tag{font-size:15px;font-weight:700;padding:3px 11px;border-radius:99px;background:#f3e9a0}
+.tag.end{background:#3f7d4e;color:#fff}
+.trouble{border:2px solid #b3401f;border-radius:14px;background:#fff3ee;padding:12px 14px;margin:0 0 16px;font-weight:700}
+.fix{border:2px solid #e6dfbb;border-radius:14px;background:#fff;padding:12px 14px;margin-top:12px}
+.fix small{display:block;color:#5f5940;font-size:15px}
+.fix del{color:#b3401f}.fix ins{color:#2f6b3e;font-weight:700;text-decoration:none}
+.fix .two{display:flex;gap:10px;margin-top:10px}
+.fix button{flex:1;border:2px solid #1c1a12;border-radius:10px;background:#fff;padding:9px;font-weight:700}
+.fix button.yes{background:#e0c828}
+.fix button:disabled{opacity:.45}
 @media (prefers-reduced-motion:no-preference){
 #loading img{animation:run .5s ease-in-out infinite alternate}
 #thanks img{animation:hop .45s ease-out 3}
@@ -98,6 +116,7 @@ img{display:block}
 
   <section id="home" hidden>
     <div id="thanks" role="status" hidden><img src="img/boy.webp" alt=""><p id="thanksText"></p><img src="img/girl.webp" alt=""></div>
+    <div class="trouble" id="trouble" role="alert" hidden></div>
     <div class="theme"><div>
       <p class="big" id="themeText"></p>
       <form id="themeForm" hidden>
@@ -111,10 +130,19 @@ img{display:block}
       <div class="tile" id="count2"></div>
     </div>
     <ul id="weeks"></ul>
-    <button class="go" id="writeOff" type="button" disabled hidden><svg class="icon"><use href="#i-spark"/></svg>예배지 집필하기</button>
+    <div id="asks"></div>
+    <button class="go" id="writeOff" type="button" disabled hidden><svg class="icon"><use href="#i-spark"/></svg>집필 중</button>
     <a class="go" id="write" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-spark"/></svg>예배지 집필하기</a>
-    <a class="go out" id="docs" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-doc"/></svg>구글 문서 열기</a>
-    <a class="go dark" id="word" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-down"/></svg>완성 원고 받기</a>
+    <div id="book" hidden>
+      <div class="bar"><b id="bookName"></b><span class="tag" id="proofTag" hidden></span></div>
+      <div class="two">
+        <a class="go out" id="docs" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg>통합본 열기</a>
+        <a class="go out" id="word" target="_blank" rel="noopener"><svg class="icon"><use href="#i-down"/></svg>워드</a>
+      </div>
+      <a class="go" id="proof" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-check"/></svg>탈고하기</a>
+    </div>
+    <a class="go out" id="play" target="_blank" rel="noopener" hidden><svg class="icon"><use href="#i-pen"/></svg><span></span></a>
+    <button class="go" id="playOff" type="button" disabled hidden><svg class="icon"><use href="#i-pen"/></svg><span></span></button>
     <button class="line" id="out" type="button">Log out</button>
   </section>
 
@@ -124,6 +152,7 @@ img{display:block}
     <div id="edit" hidden>
       <a class="go out" id="open" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg>원고 열기</a>
       <button class="go" id="done" type="button" style="margin-top:10px"><svg class="icon"><use href="#i-check"/></svg><span></span></button>
+      <div id="fixes"></div>
     </div>
     <div class="note" id="note" role="status" hidden></div>
     <div id="nameBox"><label for="name">이름</label><input id="name" autocomplete="name" maxlength="30"></div>
@@ -174,20 +203,23 @@ function load(y, s) {
   return ask(y ? { action: 'load', year: y, start: s } : { action: 'load' }).then(function (r) {
     if (!r || n !== seq) return;
     if (r.error) { say(r.error); if (D) home(); else show('login'); return; }
-    D = r; route(); sync();
+    D = r; route(); sync(r.look);
   });
 }
-// Claude가 시트에 새 원고를 적었으면 문서로 옮긴다
-function sync() {
-  if (!D.sync || busy) return;
-  var n = seq, y = D.year, s = D.start; say('Google Docs…');
+// 앱이 할 일이 남았으면 이어서 시킨다: 문서로 옮기기, 통합본, 워드, 신호
+function sync(look, left) {
+  left = left === undefined ? 8 : left;
+  if (!(D.sync || look) || busy || !left) return;
+  var n = seq, y = D.year, s = D.start; if (D.sync) say('Google Docs…');
   ask({ action: 'sync', year: y, start: s }).then(function (r) {
     if (!r) return;
     say(r.error || '');
     if (r.error || n !== seq || busy) return;
-    D = r; if (!W) home();
+    D = r; if (!W) home(); else if (!typing()) route();
+    sync(false, left - 1);
   });
 }
+function typing() { return $('passage').value.trim() !== W.passage || $('direction').value.trim() !== W.direction || !!store.get(draftKey()); }
 
 function home() {
   show('home'); W = null;
@@ -217,22 +249,53 @@ function home() {
     if (level) add(top, 'span', '올라왔어요').className = level === 3 ? 'up end' : 'up';
     b.appendChild(top); b.setAttribute('aria-label', w.month + '월 ' + w.week + '주차, ' + w.state + (w.passage ? ', ' + w.passage : ''));
     b.onclick = function () { location.hash = w.month + '-' + w.week; };
+    if (w.fix.length) add(box.firstChild, 'span', w.fix.length).className = 'num';
     li.appendChild(b); ul.appendChild(li);
+    if (w.doc) { var o = document.createElement('a'); o.className = 'open'; o.href = docUrl(w.doc); o.target = '_blank'; o.rel = 'noopener'; o.setAttribute('aria-label', w.month + '월 ' + w.week + '주차 원고 열기'); o.innerHTML = '<svg class="icon"><use href="#i-doc"/></svg>'; li.appendChild(o); }
   });
   gather(ed);
 }
-// 다 모이면 편집장에게 Claude로 가는 버튼을, 다 고치면 원고를 받는 버튼을 켠다
+// 편집장에게만: 알림, 통합본, 활동지. 집필과 탈고 버튼은 할 때가 되면 켠다
 function gather(ed) {
-  var has = function (t) { return D.weeks.some(function (w) { return w.state === t; }); };
-  var here = D.doc && D.doc.year === D.year && D.doc.start === D.start, all = here && D.weeks.every(function (w) { return w.state === '다 고침'; });
-  $('writeOff').hidden = !ed || !has('비어 있음'); $('write').hidden = !ed || has('비어 있음') || !has('올라옴');
-  $('write').href = 'https://claude.ai/new?q=' + encodeURIComponent(command());
-  $('docs').hidden = !D.doc; $('word').hidden = !ed || !all;
-  if (D.doc) { $('docs').href = docUrl('edit'); $('word').href = docUrl('export?format=docx'); }
-  if (ed && D.blocked && D.blocked.length) say('앞 호 원고가 남았어요: ' + D.blocked.join(', '));
+  var k = ed && D.book, mine = k && k.year === D.year && k.start === D.start;
+  $('trouble').hidden = !ed || !D.trouble; $('trouble').textContent = D.trouble || '';
+  $('asks').textContent = ''; if (ed) D.ask.forEach(function (p) { card($('asks'), p, true); });
+  $('writeOff').hidden = !ed || D.write !== '하는 중'; $('write').hidden = !ed || D.write !== '버튼'; $('write').href = chat(command());
+  $('book').hidden = !k; $('play').hidden = !mine; $('playOff').hidden = !ed || !!mine;
+  $('play').lastChild.textContent = $('playOff').lastChild.textContent = label(D.year, D.start) + ' 활동지 만들기';
+  if (!k) return;
+  $('bookName').textContent = label(k.year, k.start); $('docs').href = docUrl(k.id);
+  $('word').hidden = !k.word; $('word').href = 'https://drive.google.com/uc?export=download&id=' + k.word;
+  $('proof').hidden = !mine || D.proof !== '버튼'; $('proof').href = chat(proofText());
+  $('proofTag').hidden = !mine || !D.proof; $('proofTag').textContent = { '됨': '탈고 ✓', '하는 중': '탈고 중', '버튼': '탈고 전' }[D.proof] || ''; $('proofTag').className = D.proof === '됨' ? 'tag end' : 'tag';
+  $('play').href = chat(playText()); $('play').className = D.proof === '됨' ? 'go' : 'go out';   // 다음에 누를 것만 노랗게
+}
+function chat(t) { return 'https://claude.ai/new?q=' + encodeURIComponent(t); }
+function playText() { return 'aurora-activity-sheets 스킬로 오로라 ' + label(D.book.year, D.book.start) + ' 활동지를 만들어 줘. 통합본 문서: ' + docUrl(D.book.id); }
+function proofText() { return 'aurora-proofread 스킬로 오로라 ' + label(D.book.year, D.book.start) + ' 자동 탈고해 줘. ' + sheetText(); }
+function sheetText() { return '시트: https://docs.google.com/spreadsheets/d/' + D.sheet; }
+// 탈고에서 찾은 것 하나
+function card(box, p, ed) {
+  var e = add(box, 'div', ''), two, no; e.className = 'fix';
+  add(e, 'small', (ed ? p.month + '월 ' + p.week + '주차 · ' : '') + p.kind + (p.where ? ' · ' + p.where : ''));
+  if (p.from) add(e, p.to ? 'del' : 'span', p.from);
+  if (p.to) { e.appendChild(document.createTextNode(' → ')); add(e, 'ins', p.to); }
+  if (p.why) add(e, 'small', p.why);
+  two = add(e, 'div', ''); two.className = 'two';
+  if (p.from && p.to && !ed) { var yes = add(two, 'button', '반영'); yes.type = 'button'; yes.className = 'yes'; yes.onclick = function () { fix(p, false, two); }; }
+  no = add(two, 'button', '넘기기'); no.type = 'button'; no.onclick = function () { fix(p, true, two); };
+}
+function fix(p, skip, two) {
+  if (busy) return; if (!D.ask && !who()) { say('이름을 먼저 적어 주세요'); return $('name').focus(); }
+  busy = true; two.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  ask({ action: 'fix', year: D.year, start: D.start, row: p.row, from: p.from, skip: skip, name: who() }).then(function (r) {
+    busy = false; if (!r) return;
+    if (r.error) { two.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); return say(r.error); }
+    var y = scrollY; if (who()) { me.name = who(); store.set('me', me); } D = r; route(); scrollTo(0, y);
+  });
 }
 var STATES = ['비어 있음', '올라옴', '초안 나옴', '다 고침'];
-function docUrl(t) { return 'https://docs.google.com/document/d/' + D.doc.id + '/' + t; }
+function docUrl(id) { return 'https://docs.google.com/document/d/' + id + '/edit'; }
 function drafted(w) { return STATES.indexOf(w.state) > 1; }
 // 노랑: 올라오거나 쓴 만큼, 초록: 확인까지 마친 만큼
 function ring(id, name, n, ok) {
@@ -240,7 +303,7 @@ function ring(id, name, n, ok) {
   $(id).innerHTML = '<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/>' + arc(n, '') + arc(ok, 'end') + '<text x="36" y="43">' + n + '/' + all + '</text></svg>';
   add($(id), 'span', name); $(id).setAttribute('role', 'img'); $(id).setAttribute('aria-label', name + ' ' + all + '주 중 ' + n + '주' + (ok ? ', 확인 ' + ok + '주' : ''));
 }
-function command() { return '오로라 ' + label(D.year, D.start) + ' 주차별 예배지 집필해 줘'; }
+function command() { return 'aurora-weekly-worship 스킬로 오로라 ' + label(D.year, D.start) + ' 자동 집필해 줘. ' + sheetText(); }
 function copy(t) {   // 새 창이 열리기 전에 바로 복사한다. 옛 방식이 안 되면 새 방식으로 한 번 더 한다.
   var a = document.createElement('textarea'), ok = false;
   a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
@@ -262,7 +325,8 @@ function week() {
   var d = store.get(draftKey());
   base = d ? d.base : { passage: W.passage, direction: W.direction };
   $('passage').value = d ? d.passage : W.passage; $('direction').value = d ? d.direction : W.direction;
-  note(''); $('edit').hidden = !W.inDoc; if (W.inDoc) $('open').href = docUrl('edit');
+  note(''); $('edit').hidden = !W.doc; if (W.doc) $('open').href = docUrl(W.doc);
+  $('fixes').textContent = ''; W.fix.forEach(function (p) { card($('fixes'), p); });
   $('weekImg').src = 'img/pray.webp'; $('nameBox').hidden = !!me.name;
   check(); scrollTo(0, 0);
 }
@@ -301,10 +365,7 @@ $('login').onsubmit = function (e) {
 };
 $('out').onclick = function () { $('name').value = $('key').value = ''; me = null; D = null; store.set('me', null); show('login'); };
 $('issue').onchange = function () { var v = this.value.split('-'); load(Number(v[0]), Number(v[1])); };
-$('write').onclick = function () {
-  copy(command());
-  say('Copied ✓');
-};
+[['write', command], ['play', playText], ['proof', proofText]].forEach(function (x) { $(x[0]).onclick = function () { copy(x[1]()); say('Copied ✓'); }; });
 $('themeEdit').onclick = function () { $('themeForm').hidden = false; this.hidden = true; $('theme').focus(); };
 
 $('themeForm').onsubmit = function (e) {
@@ -333,9 +394,9 @@ $('week').onsubmit = function (e) {
     }
     if (r.error) { check(); return say(r.error); }
     store.set(key, null); D = r; me.name = who(); store.set('me', me);
-    thanks = again ? 'Claude에 "' + was.month + '월 ' + was.week + '주차 써 줘"' : '고맙습니다!';
+    thanks = again ? '원고는 문서에서 고쳐 주세요' : '고맙습니다!';
     scrollTo(0, 0);
-    location.hash ? location.hash = '' : route();
+    location.hash ? location.hash = '' : route(); sync();
   });
 };
 $('done').onclick = function () {
@@ -344,7 +405,7 @@ $('done').onclick = function () {
   ask({ action: 'done', year: D.year, start: D.start, month: W.month, week: W.week, name: who() }).then(function (r) {
     busy = false; if (!r) return;
     if (r.error) { check(); return note(r.error); }
-    D = r; me.name = who(); store.set('me', me); thanks = '고맙습니다!'; location.hash ? location.hash = '' : route();
+    D = r; me.name = who(); store.set('me', me); thanks = '고맙습니다!'; location.hash ? location.hash = '' : route(); sync();
   });
 };
 document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !W && !busy && $('themeForm').hidden) load(D.year, D.start); });
