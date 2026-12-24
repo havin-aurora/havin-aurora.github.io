@@ -226,14 +226,16 @@ var me = store.get('me'), D = null, W = null, base = null, busy = false, seq = 0
 
 function say(t) { clearTimeout(timer); $('msg').textContent = t; $('msg').hidden = !t; if (t) timer = setTimeout(function () { $('msg').hidden = true; }, 6000); }
 function show(id) { $('issue').hidden = id !== 'home'; ['loading', 'login', 'home', 'week'].forEach(function (x) { $(x).hidden = x !== id; }); }
-function ask(o) {
+function ask(o, again) {
   o.key = me.key;
   var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);
   return fetch(API, { method: 'POST', body: JSON.stringify(o), signal: stop.signal })   // 머리글을 넣지 않아야 앱스크립트가 받는다
     .then(function (r) { return r.json(); })
-    .catch(function () { return { error: '연결이 안 됐어요. 다시 눌러 주세요.' }; })
+    .catch(function () { return { error: '연결이 안 됐어요. 다시 눌러 주세요.', cut: true }; })
     .then(function (r) {
       clearTimeout(t);
+      // 읽기만 하는 불러오기는 한 번 더 해 본다. 저장은 두 번 될 수 있어 하지 않는다
+      if (r.cut && o.action === 'load' && !again && me) return new Promise(function (go) { setTimeout(go, 1500); }).then(function () { return me ? ask(o, true) : null; });
       if (r.error === 'key') { me = null; store.set('me', null); D = W = null; show('login'); say('코드가 달라요'); return null; }
       return r;
     });
